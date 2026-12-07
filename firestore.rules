@@ -1,0 +1,35 @@
+// =====================================================================
+// FIRESTORE SECURITY RULES
+// Copy everything below into: Firebase console → Firestore Database → Rules → Publish
+//
+// What it does:
+//   - each user can only read/write/delete THEIR OWN document (users/{their uid})
+//   - nobody can read anyone else's data
+//   - documents can only contain "data" (text, max ~500 KB) and "updatedAt" (number)
+//   - everything else in the database is blocked
+// =====================================================================
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /users/{uid} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+      function validData() {
+        return request.resource.data.keys().hasOnly(["data", "updatedAt"])
+          && request.resource.data.data is string
+          && request.resource.data.data.size() < 500000
+          && request.resource.data.updatedAt is int;
+      }
+
+      allow read, delete: if isOwner();
+      allow create, update: if isOwner() && validData();
+    }
+
+    // block everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,7 @@
+/* Color themes — the moving background uses --violet and --pink.
+   Add your own: body[data-theme="name"] { --violet: ...; --pink: ...; } */
+body[data-theme="candy"]     { --violet: #7b6cf6; --pink: #ff5fbf; }
+body[data-theme="ocean"]     { --violet: #4f8cff; --pink: #2dd4bf; }
+body[data-theme="sunset"]    { --violet: #ff8a3d; --pink: #ff4d6d; }
+body[data-theme="lime"]      { --violet: #34d399; --pink: #facc15; }
+body[data-theme="bubblegum"] { --violet: #93c5fd; --pink: #f9a8d4; }

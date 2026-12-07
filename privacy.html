@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#ff5fbf" />
+  <title>Privacy policy – Truth or Dare</title>
+  <link rel="icon" href="icons/favicon-64.png" type="image/png" sizes="64x64" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="themes.css" />
+  <style>
+    body { overflow-y: auto; }
+    .doc { background: var(--white); border: var(--line); border-radius: 26px; box-shadow: var(--pop); padding: 22px 20px; line-height: 1.5; font-weight: 600; }
+    .doc h1 { font-family: "Bagel Fat One", sans-serif; font-weight: 400; font-size: 2rem; line-height: 1.1; margin-bottom: 6px; }
+    .doc h2 { font-size: 1.1rem; font-weight: 900; margin: 18px 0 6px; }
+    .doc p, .doc li { font-size: .95rem; }
+    .doc ul { padding-left: 20px; }
+    .doc .fill { background: var(--yellow); padding: 0 4px; border-radius: 4px; font-weight: 900; }
+    .doc .date { opacity: .7; font-size: .85rem; }
+    .lang { display: flex; gap: 10px; margin-bottom: 14px; }
+    .lang .btn { flex: 1; padding: 10px; }
+    [data-l] { display: none; }
+    body.en [data-l="en"], body.de [data-l="de"] { display: block; }
+  </style>
+</head>
+<body data-theme="candy">
+  <main id="app">
+    <div class="lang">
+      <button class="btn white" onclick="setL('en')">🇬🇧 English</button>
+      <button class="btn white" onclick="setL('de')">🇩🇪 Deutsch</button>
+    </div>
+
+    <!-- ⚠️ FILL IN the yellow parts before you share the app publicly. -->
+
+    <article class="doc" data-l="en">
+      <h1>Privacy policy</h1>
+      <p class="date">Last updated: December 2026</p>
+
+      <h2>1. Who is responsible</h2>
+      <p><span class="fill">[Faith Ojo]</span><br><span class="fill">[Buckowerdamm 115]</span><br>Email: ayodennis91@gmail.com <span class="fill">[your contact email]</span></p>
+
+      <h2>2. Playing as a guest</h2>
+      <p>As a guest, everything you enter (player names, gender, icons, your own prompts, settings, saved games) is stored <b>only on your device</b> (browser storage). Nothing is sent to us. You can delete it any time by clearing the site data in your browser.</p>
+      <p>We use no cookies for tracking, no analytics and no advertising. Fonts and music are built into the app; no Google Fonts are loaded.</p>
+
+      <h2>3. Creating an account</h2>
+      <p>If you create an account, we use <b>Google Firebase</b> (Firebase Authentication and Cloud Firestore) to provide it. The following is stored:</p>
+      <ul>
+        <li>your email address, an encrypted (hashed) password, a user ID and login timestamps (Firebase Authentication)</li>
+        <li>your own prompts and punishments, your player list (names, gender, icons), your settings and your saved game (Cloud Firestore, server location Frankfurt, Germany)</li>
+      </ul>
+      <p>Purpose: to let you log in and keep your data on all your devices. Legal basis: Art. 6(1)(b) GDPR (providing the service you asked for).</p>
+      <p>Google may process some data (especially for login) outside the EU, e.g. in the USA. Google is certified under the EU-US Data Privacy Framework and uses EU Standard Contractual Clauses. When the app loads, the Firebase program code is downloaded from Google's servers (gstatic.com), which means your IP address is sent to Google.</p>
+
+      <h2>4. Names of other people</h2>
+      <p>Player names you type in may belong to your friends. Only add names of people who are okay with it. If you have an account, these names are saved in your account until you delete them or the account.</p>
+
+      <h2>5. How long we keep data</h2>
+      <p>Until you delete your account. You can do this yourself any time in <b>Settings → Account → Delete my account</b>. Your account and all saved data are then deleted.</p>
+
+      <h2>6. Links to music apps</h2>
+      <p>The Spotify, YouTube Music and Apple Music buttons open those services. Their own privacy policies apply there.</p>
+
+      <h2>7. Your rights</h2>
+      <p>You have the right to access, correct, delete and restrict your data, to data portability and to object (Art. 15–21 GDPR). Contact us at the email above. You can also complain to a data protection authority, e.g. the <i>Berliner Beauftragte für Datenschutz und Informationsfreiheit</i>.</p>
+    </article>
+
+    <article class="doc" data-l="de">
+      <h1>Datenschutz­erklärung</h1>
+      <p class="date">Stand: Dezember 2026</p>
+
+      <h2>1. Verantwortlich</h2>
+      <p><span class="fill">[Dein vollständiger Name]</span><br><span class="fill">[Deine Adresse]</span><br>E-Mail: <span class="fill">[deine Kontakt-E-Mail]</span></p>
+
+      <h2>2. Spielen als Gast</h2>
+      <p>Als Gast wird alles, was du eingibst (Spielernamen, Geschlecht, Icons, eigene Fragen, Einstellungen, Spielstände), <b>nur auf deinem Gerät</b> (Browser-Speicher) gespeichert. Nichts wird an uns gesendet. Du kannst es jederzeit löschen, indem du die Websitedaten in deinem Browser löschst.</p>
+      <p>Wir verwenden keine Tracking-Cookies, keine Analyse-Tools und keine Werbung. Schriften und Musik sind in der App enthalten; es werden keine Google Fonts geladen.</p>
+
+      <h2>3. Konto erstellen</h2>
+      <p>Wenn du ein Konto erstellst, nutzen wir dafür <b>Google Firebase</b> (Firebase Authentication und Cloud Firestore). Gespeichert werden:</p>
+      <ul>
+        <li>deine E-Mail-Adresse, ein verschlüsseltes (gehashtes) Passwort, eine Nutzer-ID und Login-Zeitpunkte (Firebase Authentication)</li>
+        <li>deine eigenen Fragen und Strafen, deine Spielerliste (Namen, Geschlecht, Icons), deine Einstellungen und dein Spielstand (Cloud Firestore, Serverstandort Frankfurt, Deutschland)</li>
+      </ul>
+      <p>Zweck: damit du dich einloggen kannst und deine Daten auf all deinen Geräten hast. Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Bereitstellung des gewünschten Dienstes).</p>
+      <p>Google kann einige Daten (vor allem für den Login) außerhalb der EU verarbeiten, z. B. in den USA. Google ist nach dem EU-US Data Privacy Framework zertifiziert und nutzt EU-Standardvertragsklauseln. Beim Laden der App wird der Firebase-Programmcode von Google-Servern (gstatic.com) geladen; dabei wird deine IP-Adresse an Google übertragen.</p>
+
+      <h2>4. Namen anderer Personen</h2>
+      <p>Spielernamen, die du eingibst, können zu deinen Freunden gehören. Füge nur Namen von Personen hinzu, die damit einverstanden sind. Mit Konto werden diese Namen in deinem Konto gespeichert, bis du sie oder das Konto löschst.</p>
+
+      <h2>5. Speicherdauer</h2>
+      <p>Bis du dein Konto löschst. Das kannst du jederzeit selbst unter <b>Einstellungen → Konto → Mein Konto löschen</b>. Dann werden dein Konto und alle gespeicherten Daten gelöscht.</p>
+
+      <h2>6. Links zu Musik-Apps</h2>
+      <p>Die Buttons für Spotify, YouTube Music und Apple Music öffnen diese Dienste. Dort gelten deren eigene Datenschutzerklärungen.</p>
+
+      <h2>7. Deine Rechte</h2>
+      <p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch (Art. 15–21 DSGVO). Schreib uns an die oben genannte E-Mail. Du kannst dich auch bei einer Datenschutz-Aufsichtsbehörde beschweren, z. B. bei der <i>Berliner Beauftragten für Datenschutz und Informationsfreiheit</i>.</p>
+    </article>
+
+    <div class="bottom-row" style="margin-top:18px">
+      <button class="btn yellow grow" onclick="history.length > 1 ? history.back() : (location.href='login.html')">← Back / Zurück</button>
+    </div>
+  </main>
+
+  <script src="i18n.js"></script>
+  <script>
+    applyTheme();
+    function setL(l) {
+      document.body.classList.remove("en", "de");
+      document.body.classList.add(l);
+      document.documentElement.lang = l;
+    }
+    setL(new URLSearchParams(location.search).get("lang") || SETTINGS.lang || "en");
+  </script>
+</body>
+</html>

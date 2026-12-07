@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#ff5fbf" />
+  <title>Truth or Dare</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icons/favicon-64.png" type="image/png" sizes="64x64" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Truth or Dare" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <script>
+    // open the login page first (unless coming from it, logged in, or opening a shared pack)
+    try {
+      if (!sessionStorage.getItem("tod_entered") && !localStorage.getItem("tod_user") && !location.hash) location.replace("login.html");
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="themes.css" />
+</head>
+<body data-theme="candy">
+  <!-- floating stickers in the background -->
+  <div class="stickers" aria-hidden="true">
+    <span style="--x:8%;  --d:14s; --delay:-2s">🎉</span>
+    <span style="--x:28%; --d:18s; --delay:-9s">😜</span>
+    <span style="--x:50%; --d:16s; --delay:-5s">🔥</span>
+    <span style="--x:70%; --d:20s; --delay:-12s">💋</span>
+    <span style="--x:88%; --d:15s; --delay:-7s">🤪</span>
+    <span style="--x:40%; --d:22s; --delay:-16s">⭐</span>
+  </div>
+
+  <main id="app">
+
+    <!-- HOME -->
+    <section id="screen-home" class="screen active">
+      <h1 class="home-title" aria-label="Truth or Dare">
+        <span class="bubble" data-bubble style="--c:var(--ink)">Truth</span>
+        <span class="bubble small" data-bubble style="--c:#1a1450">or</span>
+        <span class="bubble" data-bubble style="--c:var(--indigo)">Dare</span>
+      </h1>
+      <button class="btn round white small gear" data-go="settings" aria-label="Settings">⚙️</button>
+      <div class="dice" aria-hidden="true">🎲</div>
+      <div class="stack">
+        <button class="btn mint huge jelly-idle hidden" id="continue-game" data-i18n="continue">▶ Continue</button>
+        <button class="btn yellow huge jelly-idle" id="new-game" data-i18n="letsPlay">Let's Play! 🎉</button>
+        <button class="btn white" data-go="custom" data-i18n="myPrompts">✏️ My own prompts</button>
+        <a class="link" href="login.html?logout=1" data-i18n="logout">Log out</a>
+      </div>
+    </section>
+
+    <!-- PLAYERS -->
+    <section id="screen-players" class="screen">
+      <h2 class="bubble h" data-bubble data-i18n="whoPlaying" style="--c:var(--ink)">Who's playing?</h2>
+      <form id="player-form" class="panel">
+        <!-- step 1: gender -->
+        <div class="seg gender">
+          <label><input type="radio" name="gender" value="girl" checked /><span data-i18n="girl">👧 Girl</span></label>
+          <label><input type="radio" name="gender" value="boy" /><span data-i18n="boy">👦 Boy</span></label>
+        </div>
+        <!-- step 2: name -->
+        <div class="add-row">
+          <div class="avatar preview" id="icon-preview"></div>
+          <input id="player-input" class="pill-input" type="text" placeholder="Type a name…" data-i18n-ph="typeName" maxlength="16" autocomplete="off" />
+        </div>
+        <!-- step 3: icon -->
+        <p class="label" data-i18n="pickIcon">Pick your icon</p>
+        <div class="icons" id="icon-picker"></div>
+        <button class="btn mint" type="submit" data-i18n="addPlayer">Add player ➕</button>
+      </form>
+      <ul id="player-list" class="avatars"></ul>
+      <p class="hint" id="player-hint">Add at least 2 friends 👯</p>
+      <div class="bottom-row">
+        <button class="btn white" data-go="home">←</button>
+        <button class="btn yellow grow" id="to-categories" disabled data-i18n="next">Next →</button>
+      </div>
+    </section>
+
+    <!-- CATEGORIES -->
+    <section id="screen-categories" class="screen">
+      <h2 class="bubble h" data-bubble data-i18n="vibe" style="--c:var(--ink)">Pick a vibe!</h2>
+      <div id="category-grid" class="cats"></div>
+      <p class="label" data-i18n="howMany">How many rounds?</p>
+      <div class="seg rounds">
+        <label><input type="radio" name="rounds" value="15" checked /><span>15</span></label>
+        <label><input type="radio" name="rounds" value="30" /><span>30</span></label>
+        <label><input type="radio" name="rounds" value="55" /><span>55</span></label>
+      </div>
+      <p class="label" data-i18n="orderLabel">Who goes next?</p>
+      <div class="seg order">
+        <label><input type="radio" name="order" value="order" checked /><span data-i18n="orderInOrder">➡️ In order</span></label>
+        <label><input type="radio" name="order" value="spin" /><span data-i18n="orderSpin">🍾 Spin the bottle</span></label>
+      </div>
+      <div class="switches">
+        <label class="switch"><input type="checkbox" id="use-vote" checked /><i></i> <span data-i18n="voteLabel">Group votes on dares</span></label>
+        <label class="switch"><input type="checkbox" id="include-custom" checked /><i></i> <span data-i18n="useOwn">Use my own prompts</span></label>
+        <label class="switch"><input type="checkbox" id="use-timer" checked /><i></i> <span data-i18n="timer30">30s timer on dares</span></label>
+      </div>
+      <div class="bottom-row">
+        <button class="btn white" data-go="players">←</button>
+        <button class="btn yellow grow" id="start-game" disabled data-i18n="play">Play! 🚀</button>
+      </div>
+    </section>
+
+    <!-- GAME -->
+    <section id="screen-game" class="screen">
+      <div class="topbar">
+        <button class="btn round white small" id="quit" aria-label="Quit">✕</button>
+        <span class="round-pill" id="round-label">Round 1</span>
+        <button class="btn round white small" id="show-scores" aria-label="Chicken scores">🐔</button>
+      </div>
+
+      <div class="turn">
+        <div class="avatar big bob" id="turn-avatar"></div>
+        <p><span id="current-player">Player</span><span data-i18n="turnSuffix">'s turn!</span> <span class="strikes hidden" id="strikes"></span></p>
+        <div class="streak" id="streak" title="2 truths in a row = next player gets a dare">
+          <span data-i18n="streak">Truths in a row:</span> <b class="dot"></b><b class="dot"></b>
+        </div>
+      </div>
+
+      <div id="forced" class="forced hidden" data-i18n-html="forced"></div>
+
+      <div class="card-wrap">
+        <div class="card" id="card">
+          <div class="face front"><span class="q">?</span></div>
+          <div class="face back">
+            <span class="badge" id="card-type">TRUTH</span>
+            <p id="card-text"></p>
+            <div id="timer" class="timer hidden">30</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="choose" class="choose">
+        <button class="btn truth huge" id="pick-truth" data-i18n="truth">Truth</button>
+        <button class="btn dare huge" id="pick-dare" data-i18n="dare">Dare</button>
+      </div>
+      <div id="after" class="choose hidden">
+        <button class="btn white" id="chicken" data-i18n="chicken">🐔 Chicken out</button>
+        <button class="btn mint grow" id="done" data-i18n="done">Done! ✓</button>
+      </div>
+      <button class="link hidden" id="skip-btn"></button>
+      <button class="btn white hidden" id="music-btn" data-i18n="playMusic">🎵 Play dance music</button>
+      <button class="link" id="random-pick" data-i18n="random">🎲 Can't decide? Random!</button>
+    </section>
+
+    <!-- CUSTOM PROMPTS -->
+    <section id="screen-custom" class="screen">
+      <h2 class="bubble h" data-bubble data-i18n="customTitle" style="--c:var(--ink)">My prompts</h2>
+      <form id="custom-form" class="panel">
+        <div class="seg">
+          <label><input type="radio" name="ctype" value="truth" checked /><span data-i18n="truth">Truth</span></label>
+          <label><input type="radio" name="ctype" value="dare" /><span data-i18n="dare">Dare</span></label>
+          <label><input type="radio" name="ctype" value="punish" /><span data-i18n="punishOpt">🐔 Punishment</span></label>
+        </div>
+        <textarea id="custom-text" class="pill-input" rows="2" placeholder="" data-i18n-ph="customPh" maxlength="200"></textarea>
+        <button class="btn yellow" type="submit" data-i18n="addIt">Add it! ✨</button>
+      </form>
+      <button class="btn mint" id="share-btn" data-i18n="shareBtn">📤 Share my pack</button>
+      <ul id="custom-list" class="plist"></ul>
+      <div class="bottom-row">
+        <button class="btn white grow" data-go="home" data-i18n="back">← Back</button>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="screen-settings" class="screen">
+      <h2 class="bubble h" data-bubble data-i18n="settings" style="--c:var(--ink)">Settings</h2>
+
+      <div class="panel">
+        <p class="label" data-i18n="account">Account</p>
+        <div class="account-row"><span id="account-text"></span></div>
+        <p class="small-note" id="sync-text"></p>
+        <div class="account-btns">
+          <a class="btn white small-btn" id="acc-login" href="login.html" data-i18n="loginOrSignup">Log in / Sign up</a>
+          <a class="btn white small-btn" id="acc-logout" href="login.html?logout=1" data-i18n="logout">Log out</a>
+          <button class="btn dare small-btn" id="acc-delete" data-i18n="deleteAccount">🗑 Delete my account</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <p class="label" data-i18n="language">Language</p>
+        <div class="seg">
+          <label><input type="radio" name="lang" value="en" /><span>🇬🇧 English</span></label>
+          <label><input type="radio" name="lang" value="de" /><span>🇩🇪 Deutsch</span></label>
+        </div>
+        <p class="small-note" data-i18n="promptsNote"></p>
+      </div>
+
+      <div class="panel">
+        <p class="label" data-i18n="theme">Theme</p>
+        <div class="themes" id="theme-list"></div>
+      </div>
+
+      <div class="panel">
+        <p class="label" data-i18n="sound">Sound</p>
+        <label class="switch"><input type="checkbox" id="set-music" /><i></i> <span data-i18n="music">Background music</span></label>
+        <div class="vol"><span>🔈</span><input type="range" id="set-volume" min="0" max="1" step="0.05" /><span>🔊</span></div>
+        <label class="switch"><input type="checkbox" id="set-sfx" /><i></i> <span data-i18n="sfx">Sound effects</span></label>
+        <label class="switch"><input type="checkbox" id="set-vibrate" /><i></i> <span data-i18n="vibration">Vibration</span></label>
+      </div>
+
+      <div class="panel">
+        <p class="label" data-i18n="musicApps">Play from a music app</p>
+        <div class="apps">
+          <a class="btn white app spotify" target="_blank" rel="noopener" href="https://open.spotify.com/search/party%20dance%20hits">Spotify</a>
+          <a class="btn white app ytm" target="_blank" rel="noopener" href="https://music.youtube.com/search?q=party+dance+hits">YT Music</a>
+          <a class="btn white app apple" target="_blank" rel="noopener" href="https://music.apple.com/search?term=party%20dance%20hits">Apple</a>
+        </div>
+        <p class="small-note" data-i18n="musicAppsNote"></p>
+      </div>
+
+      <a class="link" href="privacy.html" data-i18n="privacy">Privacy policy</a>
+
+      <div class="bottom-row">
+        <button class="btn yellow grow" data-go="home" data-i18n="back">← Back</button>
+      </div>
+    </section>
+
+    <!-- SCORES MODAL -->
+    <div id="scores" class="modal hidden">
+      <div class="modal-box">
+        <h3 class="bubble" data-bubble data-i18n="chickens" style="--c:var(--ink)">Chickens</h3>
+        <p class="rule" data-i18n="rule">3 🐔 in 10 rounds = OUT</p>
+        <ul id="score-list" class="plist"></ul>
+        <button class="btn yellow" id="close-scores" data-i18n="close">Close</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- SPIN THE BOTTLE -->
+  <div id="spin" class="modal hidden">
+    <div class="spin-box">
+      <h3 class="bubble" data-bubble data-i18n="spinTitle" style="--c:var(--white)">Spin the bottle!</h3>
+      <div class="ring" id="ring">
+        <svg class="bottle" id="bottle" viewBox="0 0 60 160" aria-hidden="true">
+          <rect x="22" y="4" width="16" height="10" rx="3" fill="#ff4d6d" stroke="#0d0a1a" stroke-width="4"/>
+          <path d="M24 14 h12 v26 q0 10 10 18 q6 6 6 16 v70 q0 12 -12 12 h-20 q-12 0 -12 -12 v-70 q0 -10 6 -16 q10 -8 10 -18 z"
+                fill="#4ee6b0" stroke="#0d0a1a" stroke-width="4" stroke-linejoin="round"/>
+          <rect x="14" y="88" width="32" height="34" rx="6" fill="#fff7fd" stroke="#0d0a1a" stroke-width="3"/>
+          <text x="30" y="112" text-anchor="middle" font-size="18" font-family="Bagel Fat One, sans-serif" fill="#0d0a1a">?</text>
+          <path d="M18 70 q-2 20 0 50" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".5"/>
+        </svg>
+      </div>
+      <button class="btn yellow huge" id="spin-btn" data-i18n="spinBtn">Spin! 🍾</button>
+    </div>
+  </div>
+
+  <!-- SHARE PACK -->
+  <div id="share" class="modal hidden">
+    <div class="modal-box share-box">
+      <h3 class="bubble" data-bubble data-i18n="shareTitle" style="--c:var(--ink)">Share your pack</h3>
+      <p id="share-text"></p>
+      <div id="qr" class="qr"></div>
+      <input id="share-link" class="pill-input" readonly />
+      <div class="choose">
+        <button class="btn white grow" id="copy-link" data-i18n="copyLink">📋 Copy link</button>
+        <button class="btn mint grow" id="native-share" data-i18n="shareNative">📤 Share</button>
+      </div>
+      <p class="small-note" id="share-note"></p>
+      <button class="btn yellow" id="close-share" data-i18n="close">Close</button>
+    </div>
+  </div>
+
+  <!-- POPUP: punishments, out, winner -->
+  <div id="popup" class="modal hidden">
+    <div class="modal-box popup">
+      <div class="popup-icon" id="popup-icon">🐔</div>
+      <h3 id="popup-title">Punishment!</h3>
+      <p id="popup-text"></p>
+      <p class="popup-note hidden" id="popup-note"></p>
+      <button class="btn white" id="popup-btn">Done</button>
+      <button class="link hidden" id="popup-cancel">No</button>
+    </div>
+  </div>
+
+  <div id="fx" aria-hidden="true"></div>
+
+  <script src="i18n.js"></script>
+  <script src="music.js"></script>
+  <script src="prompts.js"></script>
+  <script src="prompts_de.js"></script>
+  <script src="qrcode.js"></script>
+  <script src="app.js"></script>
+  <script src="firebase-config.js"></script>
+  <script type="module" src="cloud.js"></script>
+</body>
+</html>
