@@ -1,7 +1,81 @@
-/* Color themes — the moving background uses --violet and --pink.
-   Add your own: body[data-theme="name"] { --violet: ...; --pink: ...; } */
+/* =====================================================================
+   COLOR THEMES
+   Bright themes only change the background (--violet / --pink).
+   Dark themes ("mature") also change text, cards, outlines and shadows
+   for a sleeker, less cartoony look.
+   ===================================================================== */
+
+/* ---------- bright ---------- */
 body[data-theme="candy"]     { --violet: #7b6cf6; --pink: #ff5fbf; }
 body[data-theme="ocean"]     { --violet: #4f8cff; --pink: #2dd4bf; }
 body[data-theme="sunset"]    { --violet: #ff8a3d; --pink: #ff4d6d; }
 body[data-theme="lime"]      { --violet: #34d399; --pink: #facc15; }
 body[data-theme="bubblegum"] { --violet: #93c5fd; --pink: #f9a8d4; }
+
+/* ---------- dark / mature (shared look) ---------- */
+body.mature {
+  --text: #f4eefc;
+  --surface: rgba(255, 255, 255, .07);
+  --edge: rgba(255, 255, 255, .14);
+  --hard: rgba(0, 0, 0, .45);
+  --line: 1.5px solid var(--edge);
+  --pop: 0 10px 28px rgba(0, 0, 0, .45);
+  --on-accent: #16101f;
+  --white: #fff;
+  --sticker-opacity: .10;
+}
+/* the 3 dark themes: background + accents + title colors */
+body[data-theme="midnight"] {
+  --violet: #120b1f; --pink: #3a1238;
+  --yellow: #e6b85c; --mint: #34c79a; --truth: #6f95ff; --dare: #e23c6f;
+  --t1: #ffffff; --t2: #c9a6ff; --t3: #ff6b9a;
+}
+body[data-theme="noir"] {
+  --violet: #08080b; --pink: #2b0b14;
+  --yellow: #d9b36c; --mint: #3fbf8f; --truth: #5c86ff; --dare: #e0284f;
+  --t1: #ffffff; --t2: #a9a9b8; --t3: #ff3b5c;
+}
+body[data-theme="aurora"] {
+  --violet: #071a2b; --pink: #1d1040;
+  --yellow: #f0c66b; --mint: #3ddbb0; --truth: #66b3ff; --dare: #e8457a;
+  --t1: #ffffff; --t2: #7dd3fc; --t3: #b794ff;
+}
+
+/* dark themes: calmer details */
+body.mature .stickers span { filter: grayscale(.4); }
+body.mature .btn,
+body.mature .cat,
+body.mature .plist li,
+body.mature .pill-input,
+body.mature .face,
+body.mature .round-pill,
+body.mature .themes button,
+body.mature .icons button,
+body.mature .seg span,
+body.mature .cat-pick button { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+body.mature .btn { border-width: 1.5px; }
+body.mature .btn:active { box-shadow: 0 2px 8px rgba(0, 0, 0, .4); }
+body.mature .bubble i { filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .45)); }
+body.mature .panel { background: rgba(255, 255, 255, .05); }
+body.mature .modal { background: rgba(5, 3, 10, .7); }
+body.mature .modal-box { background: #1b1426 !important; border: 1.5px solid var(--edge); box-shadow: 0 20px 60px rgba(0, 0, 0, .6); }
+body.mature .popup-note { background: rgba(255, 255, 255, .07) !important; }
+body.mature .front {
+  background:
+    radial-gradient(circle at 20% 20%, rgba(255,255,255,.12) 0 18px, transparent 19px),
+    radial-gradient(circle at 80% 75%, rgba(255,255,255,.08) 0 26px, transparent 27px),
+    linear-gradient(135deg, var(--t3), var(--pink));
+}
+body.mature .front .q { text-shadow: 0 6px 20px rgba(0, 0, 0, .4); }
+body.mature .back { background: #1b1426; }
+body.mature .back.truth { background: linear-gradient(180deg, #172440, #1b1426); }
+body.mature .back.dare { background: linear-gradient(180deg, #3a1426, #1b1426); }
+body.mature .turn p, body.mature .front .q { color: #fff; }
+body.mature .switch i::after { background: var(--text); }
+body.mature .switch input:checked + i::after { background: var(--on-accent); }
+body.mature .avatar { border-width: 2px; }
+body.mature .ring { background: radial-gradient(circle, rgba(255,255,255,.10) 0 30%, rgba(255,255,255,.04) 31% 100%); }
+body.mature .timer { text-shadow: 0 3px 12px rgba(0,0,0,.5); }
+body.mature .modal-box h3 i { --c: #fff; }
+body.mature .pill-input:focus { background: rgba(255, 255, 255, .12); box-shadow: 0 0 0 3px var(--t3); }
+body.mature .pill-input::placeholder { color: rgba(244, 238, 252, .55); }

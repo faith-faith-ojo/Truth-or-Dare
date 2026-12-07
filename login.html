@@ -25,6 +25,8 @@
       --ink: #0d0a1a;
       --indigo: #2a0f8a;
       --pill: rgba(110, 110, 120, 0.85);
+      --text: var(--ink); --t1: var(--ink); --t2: #1a1450; --t3: var(--indigo);
+      --btn-bg: var(--ink); --btn-text: #fff;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -37,7 +39,7 @@
       background: linear-gradient(120deg, var(--violet), var(--pink), var(--violet), var(--pink));
       background-size: 300% 300%;
       animation: slide 8s ease-in-out infinite alternate;
-      color: var(--ink);
+      color: var(--text);
       -webkit-tap-highlight-color: transparent;
     }
     @keyframes slide {
@@ -84,9 +86,9 @@
       color: transparent;
       filter: drop-shadow(0 4px 0 rgba(0,0,0,.25)) drop-shadow(0 10px 14px rgba(0,0,0,.18));
     }
-    .l-truth { --c: var(--ink);    font-size: clamp(3.6rem, 19vw, 5.6rem); animation-delay: .1s; }
-    .l-or    { --c: #1a1450;       font-size: clamp(2.8rem, 15vw, 4.2rem); animation-delay: .3s; }
-    .l-dare  { --c: var(--indigo); font-size: clamp(3.6rem, 19vw, 5.6rem); animation-delay: .5s; }
+    .l-truth { --c: var(--t1);    font-size: clamp(3.6rem, 19vw, 5.6rem); animation-delay: .1s; }
+    .l-or    { --c: var(--t2);       font-size: clamp(2.8rem, 15vw, 4.2rem); animation-delay: .3s; }
+    .l-dare  { --c: var(--t3); font-size: clamp(3.6rem, 19vw, 5.6rem); animation-delay: .5s; }
     #rO { transform-origin: 50% 15%; }
 
     /* Truth: squishy jelly, letter by letter like a wave (no jumping) */
@@ -111,8 +113,8 @@
 
     /* the arms are drawn by JS into this SVG */
     #arms { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; z-index: 2; }
-    #arms path { fill: none; stroke: #1a1450; stroke-linecap: round; }
-    #arms circle { fill: #1a1450; }
+    #arms path { fill: none; stroke: var(--t2); stroke-linecap: round; }
+    #arms circle { fill: var(--t2); }
     #arms .shine { fill: rgba(255,255,255,.35); }
 
     .sweat {
@@ -152,14 +154,14 @@
       outline: none;
       transition: transform .15s, border-color .2s, background .2s;
     }
-    .pill::placeholder { color: var(--ink); opacity: .85; }
+    .pill::placeholder { color: var(--text); opacity: .85; }
     .pill:focus { border-color: #fff; background: rgba(60, 50, 90, .75); transform: scale(1.02); }
     .pill:focus::placeholder { color: rgba(255,255,255,.6); }
 
     .btn {
       border: none; border-radius: 26px; padding: 20px;
       font: 900 1.15rem "Nunito", sans-serif; cursor: pointer;
-      background: var(--ink); color: #fff;
+      background: var(--btn-bg); color: var(--btn-text);
       box-shadow: 0 6px 0 rgba(0,0,0,.35);
       transition: transform .1s, box-shadow .1s;
     }
@@ -167,7 +169,7 @@
     .btn:disabled { opacity: .6; }
 
     .links { display: flex; justify-content: space-between; font-weight: 800; font-size: .95rem; }
-    .links a, .guest { color: var(--ink); text-decoration: none; }
+    .links a, .guest { color: var(--text); text-decoration: none; }
     .links a:hover, .guest:hover { text-decoration: underline; }
 
     .guest {
@@ -176,17 +178,27 @@
       font-family: inherit;
     }
 
-    .privacy-link { text-align: center; font-size: .8rem; font-weight: 800; color: var(--ink); opacity: .8; }
+    .privacy-link { text-align: center; font-size: .8rem; font-weight: 800; color: var(--text); opacity: .8; }
     .msg { min-height: 1.2em; text-align: center; font-weight: 800; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.4); }
     .shake { animation: shake .4s; }
     @keyframes shake { 20%,60% { transform: translateX(-8px); } 40%,80% { transform: translateX(8px); } }
+
+    /* dark themes */
+    body.mature { --text: #f4eefc; --btn-bg: var(--yellow, #e6b85c); --btn-text: #16101f; --pill: rgba(255,255,255,.08); }
+    body.mature .pill { border: 1.5px solid rgba(255,255,255,.14); backdrop-filter: blur(8px); }
+    body.mature .pill:focus { background: rgba(255,255,255,.12); border-color: var(--t3); }
+    body.mature .btn { box-shadow: 0 10px 28px rgba(0,0,0,.45); }
+    body.mature .blob { opacity: .25; }
+    body.mature .blob.a { background: var(--t3); }
+    body.mature .blob.b { background: var(--t2); }
+    body.mature .line b { filter: drop-shadow(0 4px 12px rgba(0,0,0,.5)); }
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
     }
   </style>
 </head>
-<body data-theme="candy">
+<body data-theme="midnight" class="mature">
   <div class="blob a"></div>
   <div class="blob b"></div>
 

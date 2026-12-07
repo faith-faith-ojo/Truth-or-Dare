@@ -80,7 +80,7 @@ function show(name) {
   if (name === "home") $("#continue-game").classList.toggle("hidden", !store.get("tod_game", null));
   if (name === "players") renderPlayers();
   if (name === "categories") renderCategories();
-  if (name === "custom") renderCustom();
+  if (name === "custom") { stopEdit(); renderCustom(); }
   if (name === "settings") renderSettings();
 }
 document.querySelectorAll("[data-go]").forEach((b) =>
@@ -157,6 +157,8 @@ $("#player-form").addEventListener("submit", (e) => {
   input.placeholder = t("typeName");
   input.focus();
 });
+$("#only-custom").addEventListener("change", (e) => { if (e.target.checked) $("#include-custom").checked = true; });
+$("#include-custom").addEventListener("change", (e) => { if (!e.target.checked) $("#only-custom").checked = false; });
 $("#to-categories").addEventListener("click", () => show("categories"));
 
 // ---------- Categories ----------
@@ -203,17 +205,23 @@ function shuffle(arr) {
   return arr;
 }
 // Decks: one shuffled pile per type (truth/dare) and kind (targeted/general)
+// your own prompts of one type that fit the chosen vibes ("all" fits every vibe)
+function customFor(type) {
+  return state.custom.filter((p) => p.type === type && (!p.cat || p.cat === "all" || state.categories.has(p.cat)));
+}
 function promptSet() {
   return SETTINGS.lang === "de" && typeof PROMPTS_DE !== "undefined" ? PROMPTS_DE : PROMPTS;
 }
 function buildDeck(type, kind) {
   const pool = [];
   const set = promptSet();
-  state.categories.forEach((id) => (set[id] || PROMPTS[id])[kind][type].forEach((text) => pool.push({ text, cat: id })));
-  if ($("#include-custom").checked) {
-    state.custom
-      .filter((p) => p.type === type && isTargeted(p.text) === (kind === "targeted"))
-      .forEach((p) => pool.push({ text: p.text, cat: "custom" }));
+  if (!state.onlyCustom) {
+    state.categories.forEach((id) => (set[id] || PROMPTS[id])[kind][type].forEach((text) => pool.push({ text, cat: id })));
+  }
+  if ($("#include-custom").checked || state.onlyCustom) {
+    customFor(type)
+      .filter((p) => isTargeted(p.text) === (kind === "targeted"))
+      .forEach((p) => pool.push({ text: p.text, cat: p.cat && p.cat !== "all" ? p.cat : "custom" }));
   }
   return shuffle(pool);
 }
@@ -262,6 +270,10 @@ function recentStrikes(name) {
 
 // ---------- Game ----------
 $("#start-game").addEventListener("click", () => {
+  state.onlyCustom = $("#only-custom").checked;
+  if (state.onlyCustom && (!customFor("truth").length || !customFor("dare").length)) {
+    return popup({ icon: "✏️", title: t("needOwnTitle"), text: t("needOwn"), button: t("close") });
+  }
   state.maxRounds = +document.querySelector('input[name="rounds"]:checked').value;
   state.decks = freshDecks();
   state.turn = 0;
@@ -507,6 +519,7 @@ function saveGame() {
     strikes: state.strikes, out: state.out, truthStreak: state.truthStreak,
     categories: [...state.categories], useCustom: $("#include-custom").checked, timer: $("#use-timer").checked,
     order: state.order, vote: state.vote, turnCount: state.turnCount, skips: state.skips, stats: state.stats,
+    onlyCustom: !!state.onlyCustom,
   });
 }
 function clearGame() { store.set("tod_game", null); }
@@ -518,9 +531,10 @@ $("#continue-game").addEventListener("click", () => {
     players: g.players, turn: g.turn, round: g.round, maxRounds: g.maxRounds,
     strikes: g.strikes, out: g.out, truthStreak: g.truthStreak, categories: new Set(g.categories),
     order: g.order || "order", vote: g.vote ?? true, turnCount: g.turnCount || 0,
-    skips: g.skips || {}, stats: g.stats || {},
+    skips: g.skips || {}, stats: g.stats || {}, onlyCustom: !!g.onlyCustom,
   });
   $("#include-custom").checked = g.useCustom;
+  $("#only-custom").checked = !!g.onlyCustom;
   $("#use-timer").checked = g.timer;
   state.decks = freshDecks();
   show("game");
@@ -617,7 +631,36 @@ $("#show-scores").addEventListener("click", () => {
 $("#close-scores").addEventListener("click", () => $("#scores").classList.add("hidden"));
 
 // ---------- Custom prompts ----------
+let editIndex = -1;   // which prompt is being edited (-1 = adding a new one)
+let pickCat = "all";  // category chosen in the form
+
+function renderCatPick() {
+  const box = $("#cat-pick");
+  box.innerHTML = "";
+  [{ id: "all", label: t("catAll") }, ...CATEGORIES.map((c) => ({ id: c.id, label: `${c.emoji} ${t("cat_" + c.id)}` }))]
+    .forEach(({ id, label }) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = label;
+      b.className = id === pickCat ? "on" : "";
+      if (id !== "all") b.style.setProperty("--cc", CAT_COLORS[id]);
+      b.onclick = () => { pickCat = id; renderCatPick(); };
+      box.appendChild(b);
+    });
+  // punishments don't need a category
+  const type = document.querySelector('input[name="ctype"]:checked').value;
+  $("#cat-pick-wrap").classList.toggle("hidden", type === "punish");
+}
+document.querySelectorAll('input[name="ctype"]').forEach((r) => r.addEventListener("change", renderCatPick));
+
+function catLabel(id) {
+  if (!id || id === "all") return "🌈";
+  const c = CATEGORIES.find((x) => x.id === id);
+  return c ? c.emoji : "";
+}
+
 function renderCustom() {
+  renderCatPick();
   const list = $("#custom-list");
   list.innerHTML = "";
   if (!state.custom.length) {
@@ -626,26 +669,64 @@ function renderCustom() {
   }
   state.custom.forEach((p, i) => {
     const li = document.createElement("li");
+    if (i === editIndex) li.classList.add("editing");
     const span = document.createElement("span");
     const tag = { truth: t("badgeTruth"), dare: t("badgeDare"), punish: t("tagPunish") }[p.type];
-    span.innerHTML = `<span class="tag ${p.type}">${tag}</span>`;
+    span.innerHTML = `<span class="tag ${p.type}">${tag}</span>` + (p.type !== "punish" ? `<span class="cat-tag">${catLabel(p.cat)}</span>` : "");
     span.append(p.text);
+    const btns = document.createElement("div");
+    btns.className = "item-btns";
+    const ed = document.createElement("button");
+    ed.textContent = "✏️";
+    ed.setAttribute("aria-label", "Edit");
+    ed.onclick = () => startEdit(i);
     const x = document.createElement("button");
     x.textContent = "🗑";
     x.setAttribute("aria-label", "Delete");
-    x.onclick = () => { state.custom.splice(i, 1); store.set("tod_custom", state.custom); renderCustom(); };
-    li.append(span, x);
+    x.onclick = () => {
+      state.custom.splice(i, 1);
+      if (editIndex === i) stopEdit(); else if (editIndex > i) editIndex--;
+      store.set("tod_custom", state.custom);
+      renderCustom();
+    };
+    btns.append(ed, x);
+    li.append(span, btns);
     list.appendChild(li);
   });
 }
+
+function startEdit(i) {
+  const p = state.custom[i];
+  editIndex = i;
+  document.querySelector(`input[name="ctype"][value="${p.type}"]`).checked = true;
+  $("#custom-text").value = p.text;
+  pickCat = p.cat || "all";
+  $("#custom-submit").textContent = t("saveChanges");
+  $("#custom-cancel").classList.remove("hidden");
+  $("#custom-form").classList.add("is-editing");
+  renderCustom();
+  $("#custom-form").scrollIntoView({ behavior: "smooth", block: "start" });
+  $("#custom-text").focus();
+}
+function stopEdit() {
+  editIndex = -1;
+  $("#custom-text").value = "";
+  $("#custom-submit").textContent = t("addIt");
+  $("#custom-cancel").classList.add("hidden");
+  $("#custom-form").classList.remove("is-editing");
+}
+$("#custom-cancel").addEventListener("click", () => { stopEdit(); renderCustom(); });
+
 $("#custom-form").addEventListener("submit", (e) => {
   e.preventDefault();
   const text = $("#custom-text").value.trim();
   if (!text) return;
   const type = document.querySelector('input[name="ctype"]:checked').value;
-  state.custom.unshift({ type, text });
+  const item = { type, text, cat: type === "punish" ? "all" : pickCat };
+  if (editIndex >= 0) state.custom[editIndex] = item;
+  else state.custom.unshift(item);
   store.set("tod_custom", state.custom);
-  $("#custom-text").value = "";
+  stopEdit();
   renderCustom();
 });
 
@@ -667,6 +748,7 @@ $("#music-btn").addEventListener("click", () => {
 
 // ---------- Settings screen ----------
 const THEMES = {
+  midnight: ["#120b1f", "#3a1238"], noir: ["#08080b", "#2b0b14"], aurora: ["#071a2b", "#1d1040"],
   candy: ["#7b6cf6", "#ff5fbf"], ocean: ["#4f8cff", "#2dd4bf"], sunset: ["#ff8a3d", "#ff4d6d"],
   lime: ["#34d399", "#facc15"], bubblegum: ["#93c5fd", "#f9a8d4"],
 };
@@ -778,7 +860,7 @@ $("#bottle").addEventListener("click", spinBottle);
 const TYPE_CODE = { truth: 0, dare: 1, punish: 2 };
 const CODE_TYPE = ["truth", "dare", "punish"];
 function encodePack(list) {
-  const json = JSON.stringify(list.map((p) => [TYPE_CODE[p.type], p.text]));
+  const json = JSON.stringify(list.map((p) => (p.cat && p.cat !== "all" ? [TYPE_CODE[p.type], p.text, p.cat] : [TYPE_CODE[p.type], p.text])));
   return btoa(unescape(encodeURIComponent(json))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 function decodePack(code) {
@@ -786,7 +868,7 @@ function decodePack(code) {
   const arr = JSON.parse(decodeURIComponent(escape(atob(b64))));
   return arr
     .filter((x) => Array.isArray(x) && CODE_TYPE[x[0]] && typeof x[1] === "string")
-    .map(([c, text]) => ({ type: CODE_TYPE[c], text: text.slice(0, 200) }));
+    .map(([c, text, cat]) => ({ type: CODE_TYPE[c], text: text.slice(0, 200), cat: CATEGORIES.some((x) => x.id === cat) ? cat : "all" }));
 }
 function packUrl() {
   const base = location.href.split("#")[0].replace(/[^/]*$/, "");

@@ -41,7 +41,7 @@ const STRINGS = {
     sfx: "Sound effects", vibration: "Vibration", musicApps: "Play from a music app",
     musicAppsNote: "Opens the app with a party playlist. Come back here, the music keeps playing.",
     promptsNote: "",
-    th_candy: "Candy", th_ocean: "Ocean", th_sunset: "Sunset", th_lime: "Lime", th_bubblegum: "Bubblegum",
+    th_midnight: "Midnight", th_noir: "Noir", th_aurora: "Aurora", th_candy: "Candy", th_ocean: "Ocean", th_sunset: "Sunset", th_lime: "Lime", th_bubblegum: "Bubblegum",
     // new game features
     orderLabel: "Who goes next?", orderInOrder: "➡️ In order", orderSpin: "🍾 Spin the bottle",
     voteLabel: "Group votes on dares", spinTitle: "Spin the bottle!", spinBtn: "Spin! 🍾",
@@ -62,6 +62,10 @@ const STRINGS = {
     emailUsed: "This email already has an account", weakPass: "Password is too weak", noInternet: "No internet connection",
     resetSent: "Reset email sent. Check your inbox 📬", enterEmailFirst: "Type your email first", creating: "Creating account…",
     loggedInAs: "Logged in as {email}", guestMode: "Playing as guest", account: "Account",
+    catLabel: "Category", catAll: "🌈 All", onlyOwn: "Only my own prompts (no built-in ones)",
+    saveChanges: "Save changes ✓", cancelEdit: "Cancel", editing: "✏️ Editing…",
+    needOwn: "You need at least 1 truth and 1 dare of your own for the vibes you picked. Add some in ✏️ My own prompts.",
+    needOwnTitle: "Not enough prompts",
     loginOrSignup: "Log in / Sign up", syncOn: "☁️ Your prompts, players, settings and saved game sync to your account.",
     syncOff: "Log in to keep your prompts and settings on every device.",
     deleteAccount: "🗑 Delete my account", deleteQ: "Really delete your account?",
@@ -106,7 +110,7 @@ const STRINGS = {
     sfx: "Soundeffekte", vibration: "Vibration", musicApps: "Musik aus einer App",
     musicAppsNote: "Öffnet die App mit einer Party-Playlist. Komm zurück, die Musik läuft weiter.",
     promptsNote: "",
-    th_candy: "Candy", th_ocean: "Ozean", th_sunset: "Sunset", th_lime: "Limette", th_bubblegum: "Kaugummi",
+    th_midnight: "Mitternacht", th_noir: "Noir", th_aurora: "Aurora", th_candy: "Candy", th_ocean: "Ozean", th_sunset: "Sunset", th_lime: "Limette", th_bubblegum: "Kaugummi",
     orderLabel: "Wer ist als Nächstes dran?", orderInOrder: "➡️ Der Reihe nach", orderSpin: "🍾 Flaschendrehen",
     voteLabel: "Gruppe stimmt über Pflicht ab", spinTitle: "Flaschendrehen!", spinBtn: "Drehen! 🍾",
     voteTitle: "Abstimmung!", voteQ: "Hat {name} es wirklich gemacht?", voteYes: "👍 Ja", voteNo: "👎 Nein",
@@ -124,6 +128,10 @@ const STRINGS = {
     emailUsed: "Diese E-Mail hat schon ein Konto", weakPass: "Passwort ist zu schwach", noInternet: "Keine Internetverbindung",
     resetSent: "E-Mail zum Zurücksetzen gesendet 📬", enterEmailFirst: "Gib zuerst deine E-Mail ein", creating: "Konto wird erstellt…",
     loggedInAs: "Eingeloggt als {email}", guestMode: "Spielst als Gast", account: "Konto",
+    catLabel: "Kategorie", catAll: "🌈 Alle", onlyOwn: "Nur eigene Fragen (keine eingebauten)",
+    saveChanges: "Änderungen speichern ✓", cancelEdit: "Abbrechen", editing: "✏️ Bearbeiten…",
+    needOwn: "Du brauchst mindestens 1 eigene Wahrheit und 1 eigene Pflicht für die gewählten Vibes. Füge welche unter ✏️ Eigene Fragen hinzu.",
+    needOwnTitle: "Zu wenig Fragen",
     loginOrSignup: "Einloggen / Registrieren", syncOn: "☁️ Deine Fragen, Spieler, Einstellungen und dein Spielstand werden mit deinem Konto synchronisiert.",
     syncOff: "Logg dich ein, um deine Fragen und Einstellungen auf jedem Gerät zu haben.",
     deleteAccount: "🗑 Mein Konto löschen", deleteQ: "Konto wirklich löschen?",
@@ -150,7 +158,7 @@ const PUNISHMENTS_I18N = {
 
 // ---------- Settings (shared by login + app) ----------
 const SETTINGS_KEY = "tod_settings";
-const DEFAULT_SETTINGS = { lang: "en", theme: "candy", music: false, volume: 0.5, sfx: true, vibrate: true };
+const DEFAULT_SETTINGS = { lang: "en", theme: "midnight", music: false, volume: 0.5, sfx: true, vibrate: true };
 function loadSettings() {
   try { return { ...DEFAULT_SETTINGS, ...(JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}) }; }
   catch { return { ...DEFAULT_SETTINGS }; }
@@ -192,9 +200,12 @@ function applyLang(root = document) {
   root.querySelectorAll("[data-i18n-ph]").forEach((el) => (el.placeholder = t(el.dataset.i18nPh)));
 }
 
+const DARK_THEMES = ["midnight", "noir", "aurora"];
 function applyTheme() {
   document.body.dataset.theme = SETTINGS.theme;
+  document.body.classList.toggle("mature", DARK_THEMES.includes(SETTINGS.theme));
   const meta = document.querySelector('meta[name="theme-color"]');
-  const colors = { candy: "#ff5fbf", ocean: "#2dd4bf", sunset: "#ff4d6d", lime: "#34d399", bubblegum: "#f9a8d4" };
-  if (meta) meta.content = colors[SETTINGS.theme] || "#ff5fbf";
+  const colors = { midnight: "#120b1f", noir: "#08080b", aurora: "#071a2b",
+    candy: "#ff5fbf", ocean: "#2dd4bf", sunset: "#ff4d6d", lime: "#34d399", bubblegum: "#f9a8d4" };
+  if (meta) meta.content = colors[SETTINGS.theme] || "#120b1f";
 }

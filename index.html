@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="themes.css" />
 </head>
-<body data-theme="candy">
+<body data-theme="midnight" class="mature">
   <!-- floating stickers in the background -->
   <div class="stickers" aria-hidden="true">
     <span style="--x:8%;  --d:14s; --delay:-2s">🎉</span>
@@ -36,9 +36,9 @@
     <!-- HOME -->
     <section id="screen-home" class="screen active">
       <h1 class="home-title" aria-label="Truth or Dare">
-        <span class="bubble" data-bubble style="--c:var(--ink)">Truth</span>
-        <span class="bubble small" data-bubble style="--c:#1a1450">or</span>
-        <span class="bubble" data-bubble style="--c:var(--indigo)">Dare</span>
+        <span class="bubble" data-bubble style="--c:var(--t1)">Truth</span>
+        <span class="bubble small" data-bubble style="--c:var(--t2)">or</span>
+        <span class="bubble" data-bubble style="--c:var(--t3)">Dare</span>
       </h1>
       <button class="btn round white small gear" data-go="settings" aria-label="Settings">⚙️</button>
       <div class="dice" aria-hidden="true">🎲</div>
@@ -52,7 +52,7 @@
 
     <!-- PLAYERS -->
     <section id="screen-players" class="screen">
-      <h2 class="bubble h" data-bubble data-i18n="whoPlaying" style="--c:var(--ink)">Who's playing?</h2>
+      <h2 class="bubble h" data-bubble data-i18n="whoPlaying" style="--c:var(--t1)">Who's playing?</h2>
       <form id="player-form" class="panel">
         <!-- step 1: gender -->
         <div class="seg gender">
@@ -79,7 +79,7 @@
 
     <!-- CATEGORIES -->
     <section id="screen-categories" class="screen">
-      <h2 class="bubble h" data-bubble data-i18n="vibe" style="--c:var(--ink)">Pick a vibe!</h2>
+      <h2 class="bubble h" data-bubble data-i18n="vibe" style="--c:var(--t1)">Pick a vibe!</h2>
       <div id="category-grid" class="cats"></div>
       <p class="label" data-i18n="howMany">How many rounds?</p>
       <div class="seg rounds">
@@ -95,6 +95,7 @@
       <div class="switches">
         <label class="switch"><input type="checkbox" id="use-vote" checked /><i></i> <span data-i18n="voteLabel">Group votes on dares</span></label>
         <label class="switch"><input type="checkbox" id="include-custom" checked /><i></i> <span data-i18n="useOwn">Use my own prompts</span></label>
+        <label class="switch"><input type="checkbox" id="only-custom" /><i></i> <span data-i18n="onlyOwn">Only my own prompts</span></label>
         <label class="switch"><input type="checkbox" id="use-timer" checked /><i></i> <span data-i18n="timer30">30s timer on dares</span></label>
       </div>
       <div class="bottom-row">
@@ -147,7 +148,7 @@
 
     <!-- CUSTOM PROMPTS -->
     <section id="screen-custom" class="screen">
-      <h2 class="bubble h" data-bubble data-i18n="customTitle" style="--c:var(--ink)">My prompts</h2>
+      <h2 class="bubble h" data-bubble data-i18n="customTitle" style="--c:var(--t1)">My prompts</h2>
       <form id="custom-form" class="panel">
         <div class="seg">
           <label><input type="radio" name="ctype" value="truth" checked /><span data-i18n="truth">Truth</span></label>
@@ -155,7 +156,12 @@
           <label><input type="radio" name="ctype" value="punish" /><span data-i18n="punishOpt">🐔 Punishment</span></label>
         </div>
         <textarea id="custom-text" class="pill-input" rows="2" placeholder="" data-i18n-ph="customPh" maxlength="200"></textarea>
-        <button class="btn yellow" type="submit" data-i18n="addIt">Add it! ✨</button>
+        <div id="cat-pick-wrap">
+          <p class="label" data-i18n="catLabel">Category</p>
+          <div class="cat-pick" id="cat-pick"></div>
+        </div>
+        <button class="btn yellow" type="submit" id="custom-submit" data-i18n="addIt">Add it! ✨</button>
+        <button class="link hidden" type="button" id="custom-cancel" data-i18n="cancelEdit">Cancel</button>
       </form>
       <button class="btn mint" id="share-btn" data-i18n="shareBtn">📤 Share my pack</button>
       <ul id="custom-list" class="plist"></ul>
@@ -166,7 +172,7 @@
 
     <!-- SETTINGS -->
     <section id="screen-settings" class="screen">
-      <h2 class="bubble h" data-bubble data-i18n="settings" style="--c:var(--ink)">Settings</h2>
+      <h2 class="bubble h" data-bubble data-i18n="settings" style="--c:var(--t1)">Settings</h2>
 
       <div class="panel">
         <p class="label" data-i18n="account">Account</p>
@@ -221,7 +227,7 @@
     <!-- SCORES MODAL -->
     <div id="scores" class="modal hidden">
       <div class="modal-box">
-        <h3 class="bubble" data-bubble data-i18n="chickens" style="--c:var(--ink)">Chickens</h3>
+        <h3 class="bubble" data-bubble data-i18n="chickens" style="--c:var(--t1)">Chickens</h3>
         <p class="rule" data-i18n="rule">3 🐔 in 10 rounds = OUT</p>
         <ul id="score-list" class="plist"></ul>
         <button class="btn yellow" id="close-scores" data-i18n="close">Close</button>
@@ -250,7 +256,7 @@
   <!-- SHARE PACK -->
   <div id="share" class="modal hidden">
     <div class="modal-box share-box">
-      <h3 class="bubble" data-bubble data-i18n="shareTitle" style="--c:var(--ink)">Share your pack</h3>
+      <h3 class="bubble" data-bubble data-i18n="shareTitle" style="--c:var(--t1)">Share your pack</h3>
       <p id="share-text"></p>
       <div id="qr" class="qr"></div>
       <input id="share-link" class="pill-input" readonly />
