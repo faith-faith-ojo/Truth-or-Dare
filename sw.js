@@ -1,7 +1,7 @@
 // Offline support.
 // Strategy: NETWORK FIRST -> always get the newest files when online,
 // fall back to the cache only when offline.
-const CACHE = "tod-v9";
+const CACHE = "tod-v10";
 const FILES = [
   "./", "index.html", "login.html", "style.css", "app.js", "prompts.js", "manifest.json", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-64.png", "prompts_de.js", "firebase-config.js", "cloud.js", "privacy.html", "i18n.js", "music.js", "themes.css",
   "fonts/bagel-fat-one.woff2", "fonts/nunito-600.woff2", "fonts/nunito-800.woff2", "fonts/nunito-900.woff2",

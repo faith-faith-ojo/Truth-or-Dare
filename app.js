@@ -77,7 +77,7 @@ function setAvatar(el, p) {
 function show(name) {
   document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
   $(`#screen-${name}`).classList.add("active");
-  if (name === "home") $("#continue-game").classList.toggle("hidden", !store.get("tod_game", null));
+  if (name === "home") updateHomeButtons();
   if (name === "players") renderPlayers();
   if (name === "categories") renderCategories();
   if (name === "custom") { stopEdit(); renderCustom(); }
@@ -244,12 +244,24 @@ function draw(type) {
 }
 // {player} = another player, {girl} / {boy} = another player of that gender.
 // Tries not to use the same person twice in one prompt.
+const isFaith = (p) => /^fa[iy]th\b/i.test((p.name || "").trim());
 function fillPlaceholders(text) {
   const current = state.players[state.turn];
   const others = state.players.filter((p) => p !== current);
   const used = new Set();
   const rand = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  // when another girl is playing, Faith is named in about 50% of her prompts
+  let boost = current && current.gender === "girl" && !isFaith(current);
   const choose = (list) => {
+    if (boost) {
+      const f = list.find(isFaith);
+      if (f && !used.has(f)) {
+        boost = false; // only once per prompt
+        const k = list.length;
+        const chance = k > 2 ? (0.5 - 1 / k) / (1 - 1 / k) : 0; // extra chance on top of normal luck = ~50% total
+        if (Math.random() < chance) { used.add(f); return f.name; }
+      }
+    }
     const fresh = list.filter((p) => !used.has(p));
     const pool = fresh.length ? fresh : list.length ? list : others;
     const p = rand(pool);
@@ -541,8 +553,26 @@ $("#continue-game").addEventListener("click", () => {
   resetTurn();
 });
 $("#new-game").addEventListener("click", () => show("players"));
-// show Continue on first load if a game was saved
-$("#continue-game").classList.toggle("hidden", !store.get("tod_game", null));
+// Continue + Start new only show when a game is saved
+function updateHomeButtons() {
+  const saved = !!store.get("tod_game", null);
+  $("#continue-game").classList.toggle("hidden", !saved);
+  $("#fresh-game").classList.toggle("hidden", !saved);
+}
+updateHomeButtons();
+// Start new: clear the saved game AND the player list, start from scratch
+$("#fresh-game").addEventListener("click", () => {
+  popup({
+    icon: "🔄", title: t("startNewQ"), text: t("startNewNote"),
+    button: t("startNewYes"), cancel: t("no"),
+    onClose: () => {
+      clearGame();
+      state.players = [];
+      savePlayers();
+      show("players");
+    },
+  });
+});
 
 // ---------- Popup ----------
 function popup({ icon, title, text, note = "", button, onClose, color, cancel, cancelButton, onCancel }) {
@@ -836,7 +866,7 @@ function spinBottle() {
   do { k = Math.floor(Math.random() * n); } while (n > 1 && state.turnCount > 0 && k === state.turn);
   const target = (k * 360) / n;
   const current = ((bottleAngle % 360) + 360) % 360;
-  bottleAngle += 360 * 5 + ((target - current + 360) % 360);
+  bottleAngle += 360 * 4 + ((target - current + 360) % 360);
   const bottle = $("#bottle");
   bottle.style.transform = `translate(-50%, -50%) rotate(${bottleAngle}deg)`;
   Sound.sfx("flip");
@@ -850,8 +880,8 @@ function spinBottle() {
       $("#spin").classList.add("hidden");
       state.turn = k;
       resetTurn();
-    }, 1100);
-  }, 3600);
+    }, 700);
+  }, 1900);
 }
 $("#spin-btn").addEventListener("click", spinBottle);
 $("#bottle").addEventListener("click", spinBottle);
